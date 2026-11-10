@@ -1382,6 +1382,7 @@
     SUBDIR += ssh-import-id
     SUBDIR += ssh-multiadd
     SUBDIR += ssh-tools
+    SUBDIR += ssh-tpm-agent
     SUBDIR += ssh-vault
     SUBDIR += sshesame
     SUBDIR += sshguard

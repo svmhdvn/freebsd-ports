@@ -1,0 +1,5 @@
+TIMESTAMP = 1794342181
+SHA256 (go/security_ssh-tpm-agent/ssh-tpm-agent-v0.9.0/v0.9.0.mod) = 80f8a2f166b6ac506704f6c6f78e867d30510022b61093510a10cf50b0bf0673
+SIZE (go/security_ssh-tpm-agent/ssh-tpm-agent-v0.9.0/v0.9.0.mod) = 588
+SHA256 (go/security_ssh-tpm-agent/ssh-tpm-agent-v0.9.0/v0.9.0.zip) = 211c6c8ac19c330c0c23dde8a7f1cb2df6328886a45c463433dc2c10c842d69e
+SIZE (go/security_ssh-tpm-agent/ssh-tpm-agent-v0.9.0/v0.9.0.zip) = 67356
