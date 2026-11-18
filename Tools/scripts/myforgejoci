@@ -1,0 +1,59 @@
+#!/bin/sh
+
+set -euo pipefail
+
+err() {
+  >&2 printf 'ERROR: %s.\nUsage: myfbsdportsci <forgejo runner workspace> <base ref> <head ref>\n' "$1"
+  exit 1
+}
+
+while getopts j:p: name
+do
+  case "${name}" in
+    j) jail="${OPTARG}" ;;
+    p) portsdir="${OPTARG}" ;;
+    ?) err "Unknown flag '${name}'" ;;
+    *) ;;
+  esac
+done
+shift $((OPTIND - 1))
+: "${jail:=151amd64}"
+: "${portsdir:=/usr/ports}"
+
+poudriere jail -i -j "${jail}" >/dev/null || err "Bad option: -j ${jail}"
+[ -r "${portsdir}/MOVED" ]                || err "Bad option: -p ${portsdir}: invalid ports tree"
+
+# from any incoming pull request, we will only get:
+# head ref (source branch)
+# base ref (target branch)
+[ $# -eq 3 ]                              || err "wrong number of arguments"
+workspace="$1"
+baseref="$2"
+headref="$3"
+[ -w "${workspace}" ]                     || err "Bad argument: workspace=${workspace}: not found or not writable"
+
+git -C "${portsdir}" fetch origin "${baseref}" "${headref}"
+maybe_origins="$(git -C "${portsdir}" diff --name-only "origin/${headref}..origin/${baseref}" | awk -F/ -vOFS=/ '{ print $1, $2 }' | sort -u)"
+
+all_origins=
+num_origins=0
+while IFS= read -r origin; do
+  if [ -r "${portsdir}/${origin}/Makefile" ]; then
+    all_origins="${all_origins} ${origin}"
+    num_origins=$(( num_origins + 1))
+  fi
+done <<EOF
+${maybe_origins}
+EOF
+
+if [ -w "${workspace}" ]; then
+  >&2 echo "No port origins changed, nothing to test."
+  exit 0
+fi
+
+git -C "${portsdir}" switch "${headref}"
+
+results="${workspace}/ports_ci_results"
+mkdir -p "${results}"
+
+${portsdir}/Tools/scripts/myfbsdportsci -j "${jail}" -p "${portsdir}" -o "${results}"
