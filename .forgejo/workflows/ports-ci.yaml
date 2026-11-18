@@ -1,0 +1,23 @@
+on:
+  pull_request_target:
+    branches: [ main ]
+    types: [ opened, reopened, edited, synchronize ]
+
+jobs:
+  test:
+    runs-on: cirunner
+    steps:
+      - name: Checkout Forgejo CI test script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: Tools/scripts/myforgejoci
+          sparse-checkout-cone-mode: false
+      - name: Run Ports CI tests
+        run: ./Tools/scripts/myforgejoci ${{ env.FORGEJO_WORKSPACE }} ${{ env.FORGEJO_BASE_REF }} ${{ env.FORGEJO_HEAD_REF }}
+      - name: Upload CI results
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: ports_ci_results
+          path: ports_ci_results
+          if-no-files-found: error

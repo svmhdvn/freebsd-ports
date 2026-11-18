@@ -1,0 +1,56 @@
+#!/bin/sh
+
+set -euo pipefail
+
+err() {
+  >&2 printf 'ERROR: %s\n\nUsage: myforgejoci <FORGEJO_WORKSPACE> <FORGEJO_BASE_REF> <FORGEJO_HEAD_REF>\n' "$1"
+  exit 1
+}
+
+while getopts j: name
+do
+  case "${name}" in
+    j) poudriere_jail="${OPTARG}" ;;
+    ?) err "Unknown flag '${name}'" ;;
+    *) ;;
+  esac
+done
+shift $((OPTIND - 1))
+: "${poudriere_jail:=151amd64}"
+: "${PORTSDIR:=/usr/ports}"
+
+workspace="$1"
+baseref="$2"
+headref="$3"
+
+[ $# -eq 3 ] || err "wrong number of arguments"
+[ -r "${PORTSDIR}/MOVED" ] || err "Bad environment variable PORTSDIR=${PORTSDIR}: invalid ports tree"
+[ -w "${workspace}" ] || err "Bad argument: workspace=${workspace}: not found or not writable"
+poudriere jail -i -j "${poudriere_jail}" >/dev/null || err "Bad option: -j ${poudriere_jail}"
+
+git -C "${PORTSDIR}" fetch origin "${baseref}" "${headref}"
+
+# Find all port origins affected by all commits in this forgejo PR
+maybe_origins="$(git -C "${PORTSDIR}" diff --name-only "origin/${headref}..origin/${baseref}" | awk -F/ -vOFS=/ '{ print $1, $2 }' | sort -u)"
+
+# Confirm that these are actually port origins
+all_origins=
+while IFS= read -r origin; do
+  if [ -r "${PORTSDIR}/${origin}/Makefile" ]; then
+    all_origins="${all_origins} ${origin}"
+  fi
+done <<EOF
+${maybe_origins}
+EOF
+
+if [ -z "${all_origins}" ]; then
+  >&2 echo "No port origins changed, nothing to automatically test."
+  exit 0
+fi
+
+git -C "${PORTSDIR}" switch --detach "origin/${headref}"
+
+results="${workspace}/ports_ci_results"
+mkdir -p "${results}"
+
+${PORTSDIR}/Tools/scripts/myfbsdportsci -j "${poudriere_jail}" -p default -o "${results}" ${all_origins}
