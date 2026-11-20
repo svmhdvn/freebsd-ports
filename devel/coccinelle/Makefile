@@ -1,6 +1,5 @@
 PORTNAME=	coccinelle
-DISTVERSION=	1.3.1
-PORTREVISION=	1
+DISTVERSION=	1.3.3
 CATEGORIES=	devel
 MASTER_SITES=	https://coccinelle.gitlabpages.inria.fr/website/distrib/
 DISTFILES=	${DISTNAME}${EXTRACT_SUFX}

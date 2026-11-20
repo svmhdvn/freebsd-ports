@@ -25,6 +25,8 @@ lib/coccinelle/ocaml/flag.cmi
 lib/coccinelle/ocaml/flag.cmx
 lib/coccinelle/ocaml/flag_parsing_c.cmi
 lib/coccinelle/ocaml/flag_parsing_c.cmx
+lib/coccinelle/ocaml/internal_print_c.cmi
+lib/coccinelle/ocaml/internal_print_c.cmx
 lib/coccinelle/ocaml/iteration.cmi
 lib/coccinelle/ocaml/iteration.cmx
 lib/coccinelle/ocaml/lexer_c.cmi
